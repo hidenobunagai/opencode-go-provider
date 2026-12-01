@@ -1,5 +1,11 @@
 # Change Log
 
+## [0.1.90] - 2026-12-01
+
+### Fixed
+
+- **A streaming line that completed in the chunk crossing the SSE buffer cap is no longer silently lost.** `readSseLines` (shared by the OpenAI, Anthropic and Responses streaming paths) cleared its whole assembly buffer as soon as the buffered partial line plus the incoming chunk exceeded 1 MB, discarding the beginning of a line that was about to complete in that very chunk; the remainder then parsed as malformed and the event vanished. The cap now applies only to the still-unterminated remainder after complete lines have been extracted, so completed lines are always delivered, and only a single line that never terminates past the cap is dropped (with its length logged), leaving the lines after it intact. The reader also gains its first test suite (`tests/sse.test.ts`), covering lines split across chunks, final-line flushing, and both cap behaviours. A newly published glob advisory (GHSA-qxr8-q827-836c, fixed only in glob 14) is also recorded in `osv-scanner.toml` on the same terms as the existing glob/minimatch ignores: glob 13 is dev-only vsce tooling, is not shipped, and never receives untrusted ignore patterns from this extension.
+
 ## [0.1.89] - 2026-11-26
 
 ### Added
