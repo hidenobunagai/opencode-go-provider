@@ -13,6 +13,7 @@ At runtime the extension fetches the available models from the OpenCode Go API (
 | GLM-5.2 | 1,000,000 | 131,072 | ✗ | ✓ | ✓ (`high,max`) | OpenAI |
 | GLM-5.3 | 1,000,000 | 131,072 | ✗ | ✓ | ✓ (`low,high,max`) | OpenAI |
 | GLM-5.3-Flash | 1,000,000 | 131,072 | ✓ | ✓ | ✓ (`low,high,max`) | OpenAI |
+| GLM-5.4 | 1,000,000 | 131,072 | ✓ | ✓ | ✓ (`low,high,max`) | OpenAI |
 
 ### Kimi Series (Moonshot AI)
 
@@ -108,6 +109,7 @@ At runtime the extension fetches the available models from the OpenCode Go API (
 | HY3 Preview | 256,000 | 64,000 | ✗ | ✓ | ✓ (`low,high`) | OpenAI |
 | Hy4 | 1,048,576 | 65,536 | ✓ | ✓ | ✓ (`high`) | OpenAI |
 | Hy4 preview | 1,048,576 | 65,536 | ✗ | ✓ | ✓ (`high`) | OpenAI |
+| Hy4 flash | 1,048,576 | 65,536 | ✓ | ✓ | ✓ (`high`) | OpenAI |
 | Hy4 flash Free | 1,048,576 | 65,536 | ✓ | ✓ | ✓ (`high`) | OpenAI |
 
 ### LongCat Series
@@ -134,10 +136,12 @@ At runtime the extension fetches the available models from the OpenCode Go API (
 | HungerG Free | 1,000,000 | 65,536 | ✓ | ✓ | ✓ (`low,medium,high,max`, unverified) | OpenAI |
 | Space Bunny | 1,048,576 | 524,288 | ✓ | ✓ | ✓ (`low,medium,high,xhigh,max`) | OpenAI |
 | Beam Free | 1,048,576 | 131,072 | ✗ | ✓ | ✓ (`low,medium,high,xhigh,max`) | OpenAI |
+| Beam Contributor | 1,048,576 | 131,072 | ✗ | ✓ | ✓ (`low,medium,high,xhigh,max`) | OpenAI |
+| Step 5 | 1,000,000 | 65,536 | ✓ | ✓ | ✓ (`low,medium,high,xhigh,max`) | OpenAI |
 | Step 5 Preview | 1,000,000 | 65,536 | ✓ | ✓ | ✓ (`low,medium,high`) | OpenAI |
 | Step 5 Preview Free | 1,000,000 | 65,536 | ✓ | ✓ | ✓ (`low,medium,high`) | OpenAI |
 
-> **Note**: Beam Free serves Reflection AI's Beam 1.0 (501B total / 23B active, 1M context); reasoning is mandatory and the ladder is Reflection's `supported_efforts`. Step 5 Preview and its free tier are StepFun models with a three-rung `low,medium,high` ladder. Iceman Contributor Free and HungerG Free are undisclosed stealth models, free for a limited time; they reason, but neither pi-ai nor a vendor document states their effort ladders, so they keep the generic `low,medium,high,max` picker and `sync:pi` lists them under `no ladder evidence`.
+> **Note**: Beam Free and Beam Contributor serve Reflection AI's Beam 1.0 (501B total / 23B active, 1M context); reasoning is mandatory and the ladder is Reflection's `supported_efforts`. Step 5 Preview and its free tier are StepFun models with a three-rung `low,medium,high` ladder; Step 5 is the newer StepFun flagship with five rungs (`low,medium,high,xhigh,max`). Iceman Contributor Free and HungerG Free are undisclosed stealth models, free for a limited time; they reason, but neither pi-ai nor a vendor document states their effort ladders, so they keep the generic `low,medium,high,max` picker and `sync:pi` lists them under `no ladder evidence`.
 
 ### Ox Series
 
@@ -188,9 +192,11 @@ Examples (see tables above for the full list):
 - `gpt-5.6-luna`: `low,medium,high,xhigh,max` — all levels
 - `kimi-k2.6` / `kimi-k2.7-code` / `minimax-m3` / MiniMax M2.x / `qwen3.7-plus` / `longcat-2.0` / `longcat-2.5` / `longcat-2.5-free` / `longcat-2.5-preview-free`: **no thinking UI** (`supportsThinking: false` — the vendor exposes only a thinking on/off toggle or a token budget, not effort rungs)
 - `step-5-preview` / `step-5-preview-free`: `low,medium,high` — StepFun's three-rung ladder
+- `step-5`: `low,medium,high,xhigh,max` — StepFun's five-rung ladder
+- `glm-5.4` / `glm-5.3` / `glm-5.3-flash`: `low,high,max` — Z.AI's three-rung ladder
 - `kimi-k3.1-pro`: `low,high,max` — Moonshot's K3-series `reasoning_effort` (on this gateway `kimi-k3` takes only `max`)
-- `hy4` / `hy4-preview`: `high` only — a single rung (the gateway's other value is `none`, i.e. thinking off)
-- `beam-free` / `minimax-m3.1-flash` / `minimax-m3.1-flash-free`: `low,medium,high,xhigh,max` — all levels
+- `hy4` / `hy4-flash` / `hy4-flash-free` / `hy4-preview`: `high` only — a single rung (the gateway's other value is `none`, i.e. thinking off)
+- `beam-free` / `beam-contributor` / `minimax-m3.1-flash` / `minimax-m3.1-flash-free`: `low,medium,high,xhigh,max` — all levels
 
 For Responses-API models (`grok-4.5`, `gpt-5.6-luna`, `muse-spark-1.2-contributor`) the effort is sent as `reasoning.effort` with `summary: "auto"`; for OpenAI `chat.completions` models it is sent as `reasoning_effort`. The extension validates the selection per model and drops unsupported values (with `max<->xhigh` alias for stale configs).
 

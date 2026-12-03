@@ -1,5 +1,15 @@
 # Change Log
 
+## [0.1.91] - 2026-12-04
+
+### Added
+
+- **Four models the daily sync found in Pi's catalog are now bundled and documented: `glm-5.4`, `hy4-flash`, `beam-contributor` and `step-5`.** Their context windows, output limits, vision flags and API formats come from pi-ai 1.8.0, and all four use OpenAI chat completions. `glm-5.4` is Z.AI's new flagship (1M context, 131,072 output, vision). `hy4-flash` is the paid tier of Tencent's lower-cost Hy4 tier already bundled as `hy4-flash-free` (1,048,576 context, 65,536 output, vision). `beam-contributor` is the contributor tier of Reflection AI's Beam 1.0 already bundled as `beam-free` (1,048,576 context, 131,072 output, text only). `step-5` is StepFun's new flagship (1M context, 65,536 output, vision). All four appear in `FALLBACK_MODELS`, the docs tables, the README list, and the bundled-model id list in `tests/provider.test.ts`.
+
+### Changed
+
+- **The new models' thinking ladders are researched and recorded in `docs/effort-decisions.json`.** `glm-5.4` takes `low,high,max`: Z.AI's Chat Completion reference states that GLM-5.4, GLM-5.3 and GLM-5.3-Flash support only those three `reasoning_effort` levels, and both gateway catalogs agree. `step-5` takes `low,medium,high,xhigh,max`: StepFun's Step 5 model page and Chat Completions reference state that Step 5 accepts all five, while Step 5 Preview keeps its three; pi-ai carries no `thinkingLevelMap` for this id and models.dev lists none, so this rests on the vendor documentation alone and clears it from `no ladder evidence`. `hy4-flash` takes `high` only, the same single rung as `hy4-flash-free`, `hy4` and `hy4-preview`, because both gateway catalogs agree and no Tencent reference states the enum. `beam-contributor` takes `low,medium,high,xhigh,max`, matching Reflection's documented `supported_efforts` for Beam 1.0 and both gateway catalogs; that the contributor tier serves the same model as `beam-free` is an assumption, since Reflection documents only one Beam model. `iceman-contributor-free` is unchanged under `no ladder evidence`.
+
 ## [0.1.90] - 2026-12-01
 
 ### Fixed

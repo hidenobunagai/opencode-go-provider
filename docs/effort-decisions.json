@@ -103,5 +103,25 @@
     "efforts": [],
     "source": "LongCat API docs (https://longcat.chat/platform/docs/api/chat and /api/messages, checked 2026-11-26): Chat Completions and Anthropic Messages expose thinking only as thinking.type enabled/disabled plus thinking_budget (max 262144) and no reasoning_effort. The Responses page (/api/responses) lists reasoning.effort without any per-model mapping, and that transport does not apply here: pi-ai 1.6.1 serves this id over openai-completions and models.dev's opencode-go entry marks its reasoning option as a toggle (not effort). longcat-2.5 is the paid tier of the same Meituan model as longcat-2.5-free (models.dev gives both the canonical id meituan/longcat-2.5), so it carries the same decision as longcat-2.5-free, longcat-2.0 and longcat-2.5-preview-free.",
     "decided": "2026-11-26"
+  },
+  "beam-contributor": {
+    "efforts": ["low", "medium", "high", "xhigh", "max"],
+    "source": "Reflection developer docs, Models (https://developers.reflection.ai/models, checked 2026-12-04): Beam-1.0-501B-A23B reports reasoning.supported_efforts max/xhigh/high/medium/low with reasoning mandatory. The contributor tier is assumed to serve the same Beam 1.0 model as beam-free (Reflection documents a single Beam model; no separate contributor page exists). Both gateway catalogs agree: pi-ai 1.8.0's opencode-go thinkingLevelMap maps low, medium, high, xhigh and max (nulling off and minimal), and models.dev's opencode-go entry lists the same five rungs.",
+    "decided": "2026-12-04"
+  },
+  "glm-5.4": {
+    "efforts": ["low", "high", "max"],
+    "source": "Z.AI Chat Completion API reference (https://docs.z.ai/api-reference/llm/chat-completion, checked 2026-12-04): for GLM-5.4, GLM-5.3 and GLM-5.3-Flash only the low/high/max levels of reasoning_effort are supported (default max), and thinking is forced on. pi-ai 1.8.0's opencode-go thinkingLevelMap and models.dev's opencode-go entry list the same three rungs.",
+    "decided": "2026-12-04"
+  },
+  "hy4-flash": {
+    "efforts": ["high"],
+    "source": "Both gateway catalogs agree: pi-ai 1.8.0's opencode-go thinkingLevelMap for hy4-flash maps off to none and high to high and nulls every other rung, and models.dev's opencode-go entry lists reasoning effort values none/high. This is the paid tier of hy4-flash-free (Tencent's lower-cost Hy4 tier) and carries the same single-rung ladder as hy4-flash-free, hy4 and hy4-preview. No public Tencent API reference stating the effort enum was found, so this rests on the two gateway catalogs.",
+    "decided": "2026-12-04"
+  },
+  "step-5": {
+    "efforts": ["low", "medium", "high", "xhigh", "max"],
+    "source": "StepFun docs: the Step 5 model page (https://platform.stepfun.ai/docs/en/guides/models/step-5.md) lists reasoning effort low/medium/high/xhigh/max, and the Chat Completions API reference (https://platform.stepfun.ai/docs/en/api-reference/chat/chat-completion-create.md, checked 2026-12-04) states that Step 5 accepts low, medium, high, xhigh and max through reasoning_effort, while Step 5 Preview takes only low/medium/high. The Step Plan reasoning page confirms step-5 has five effort levels. pi-ai 1.8.0 carries no thinkingLevelMap for this id and models.dev lists an empty reasoning_options, so the ladder rests on the vendor documentation.",
+    "decided": "2026-12-04"
   }
 }
