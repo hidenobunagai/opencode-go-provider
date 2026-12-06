@@ -264,6 +264,63 @@ describe("OcGoChatModelProvider", () => {
     }
   });
 
+  it("passes an abort signal with a timeout to the model-list fetch", async () => {
+    (secrets.get as jest.Mock).mockResolvedValue("test-key");
+    const savedFetch = global.fetch;
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ data: [{ id: "kimi-k3" }] }),
+    } as any);
+
+    try {
+      const token = {
+        isCancellationRequested: false,
+        onCancellationRequested: jest.fn(() => ({ dispose: jest.fn() })),
+      };
+      await provider.provideLanguageModelChatInformation({ silent: true } as any, token as any);
+      expect(global.fetch).toHaveBeenCalled();
+      const init = (global.fetch as jest.Mock).mock.calls.at(-1)?.[1];
+      expect(init?.signal).toBeInstanceOf(AbortSignal);
+      expect(init?.signal?.aborted).toBe(false);
+    } finally {
+      global.fetch = savedFetch;
+    }
+  });
+
+  it("de-duplicates concurrent model-list fetches and refetches after completion", async () => {
+    (secrets.get as jest.Mock).mockResolvedValue("test-key");
+    const savedFetch = global.fetch;
+    let releaseFetch: (() => void) | undefined;
+    global.fetch = jest.fn().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          releaseFetch = () =>
+            resolve({ ok: true, json: async () => ({ data: [{ id: "kimi-k3" }] }) } as any);
+        }),
+    ) as any;
+
+    try {
+      provider.fireModelInfoChanged();
+      provider.fireModelInfoChanged();
+      // Let both triggers reach the fetch layer.
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+
+      releaseFetch?.();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      // After the in-flight fetch settles, a new trigger fetches again.
+      provider.fireModelInfoChanged();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(global.fetch).toHaveBeenCalledTimes(2);
+      releaseFetch?.();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    } finally {
+      global.fetch = savedFetch;
+    }
+  });
+
   it("provideLanguageModelChatResponse streams text parts", async () => {
     (secrets.get as jest.Mock).mockResolvedValue("test-key");
 

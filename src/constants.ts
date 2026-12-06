@@ -32,6 +32,14 @@ export const BASE_RETRY_DELAY_MS = 1000;
 export const REQUEST_TIMEOUT_MS = 120000;
 
 /**
+ * Timeout for the dynamic model-list fetch (milliseconds).
+ * The fetch is informational only — bundled FALLBACK_MODELS are used when
+ * it fails — so it must never hang activation or a model-info refresh
+ * indefinitely the way a bare fetch() without a signal can.
+ */
+export const MODELS_FETCH_TIMEOUT_MS = 10000;
+
+/**
  * Per-read timeout for SSE stream reads (milliseconds).
  * Prevents infinite hangs when the server pauses mid-stream or the
  * connection silently drops.  The reader races against this timeout;
