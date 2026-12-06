@@ -27,3 +27,8 @@ reason = "glob 13.0.x is a dev-only dependency of @vscode/vsce (publishing toolc
 id = "GHSA-c859-jr93-m5j4"
 ignoreUntil = 2027-01-05T00:00:00Z
 reason = "minimatch 10.2.6 (eslint, typescript-eslint, vsce, glob) is dev-only tooling, not shipped in the VSIX (node_modules is excluded), and this extension never feeds untrusted patterns to minimatch at runtime. The fix is only in minimatch 11 (a new major outside the consuming tools' ^10 ranges); revisit when eslint, typescript-eslint and vsce move to minimatch 11."
+
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+ignoreUntil = 2027-01-05T00:00:00Z
+reason = "glob 13.0.7 (@vscode/vsce publishing toolchain) and 7.2.3 (jest) are dev-only, not shipped in the VSIX (node_modules is excluded), and this extension never feeds untrusted patterns to glob at runtime. The fix is only in glob 14.0.6 (a new major outside vsce's ^13 and jest's ^7 ranges); revisit when the consuming tools move to glob 14."

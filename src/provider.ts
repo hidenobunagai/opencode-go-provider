@@ -15,6 +15,7 @@ import {
 import {
   BASE_URL,
   DEFAULT_MAX_OUTPUT_TOKENS,
+  MODELS_FETCH_TIMEOUT_MS,
   SESSION_ID,
   THINKING_MODELS,
   getContextWindowSafetyMargin,
@@ -47,6 +48,7 @@ export class OcGoChatModelProvider implements LanguageModelChatProvider {
   private readonly _modelMap = new Map<string, OcGoModelInfo>();
   private _models: OcGoModelInfo[] = FALLBACK_MODELS;
   private _modelsFetched = false;
+  private _modelsFetchInFlight: Promise<void> | null = null;
 
   constructor(
     private readonly secrets: vscode.SecretStorage,
@@ -65,7 +67,23 @@ export class OcGoChatModelProvider implements LanguageModelChatProvider {
     });
   }
 
-  private async fetchModels(): Promise<void> {
+  private fetchModels(): Promise<void> {
+    // De-duplicate concurrent fetches: the constructor, an API-key change
+    // and the manage command can all trigger a refresh at the same time,
+    // and parallel /models requests would race to overwrite _models.
+    if (this._modelsFetchInFlight) {
+      return this._modelsFetchInFlight;
+    }
+    const inFlight = this.fetchModelsOnce().finally(() => {
+      if (this._modelsFetchInFlight === inFlight) {
+        this._modelsFetchInFlight = null;
+      }
+    });
+    this._modelsFetchInFlight = inFlight;
+    return inFlight;
+  }
+
+  private async fetchModelsOnce(): Promise<void> {
     const apiKey = await this.ensureApiKey({}, true);
     if (!apiKey) {
       debugLog("fetchModels", "No API key available, skipping dynamic model fetch.");
@@ -75,6 +93,7 @@ export class OcGoChatModelProvider implements LanguageModelChatProvider {
     try {
       const response = await fetch(`${BASE_URL}/models`, {
         method: "GET",
+        signal: AbortSignal.timeout(MODELS_FETCH_TIMEOUT_MS),
         headers: {
           Authorization: `Bearer ${apiKey}`,
           "User-Agent": this.userAgent,
@@ -474,8 +493,8 @@ export class OcGoChatModelProvider implements LanguageModelChatProvider {
       }
 
       const apiFormat = effectiveModelInfo?.apiFormat ?? "openai";
-      const modelConfig = (options as unknown as Record<string, unknown>).modelConfiguration as
-        Record<string, unknown> | undefined;
+      const modelConfigRaw = (options as unknown as Record<string, unknown>).modelConfiguration;
+      const modelConfig = modelConfigRaw as Record<string, unknown> | undefined;
       const rawReasoningEffort =
         typeof modelConfig?.reasoningEffort === "string"
           ? (modelConfig.reasoningEffort as string)

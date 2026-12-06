@@ -1,5 +1,11 @@
 # Change Log
 
+## [0.1.92] - 2026-12-07
+
+### Fixed
+
+- **The dynamic model-list fetch can no longer hang or race with itself.** `OcGoChatModelProvider.fetchModels` used a bare `fetch()` with no timeout, unlike every other OpenCode Go request in the extension (usage 6s, chat 120s, SSE 60s per read): a stalled `/models` response left the promise pending forever, so `fireModelInfoChanged` never fired its change event and the refresh silently never completed. The fetch now passes `AbortSignal.timeout(MODELS_FETCH_TIMEOUT_MS)` (10s, in `src/constants.ts`), so a stall fails over to the bundled `FALLBACK_MODELS` like any other fetch error. Concurrent triggers (activation, API-key change, the manage command) also shared no guard and could run parallel `/models` requests that raced to overwrite the model map; `fetchModels` now de-duplicates onto a single in-flight promise and clears it when it settles, so a later trigger fetches fresh data again. Covered by two new tests in `tests/provider.test.ts` (abort signal passed to the fetch; concurrent triggers issue exactly one request and a post-completion trigger refetches). Two CI blockers on current main are also cleared in this release: the `modelConfiguration` cast in `src/provider.ts` is split into two statements so the file satisfies both formatters the repo gates on (oxfmt and Prettier disagreed on the wrapped cast, failing the format check for any PR touching the file), and the newly published glob advisory GHSA-c6wh-w8c3-cv3g is recorded in `osv-scanner.toml` on the same terms as the existing glob ignore (glob 13/7 are dev-only vsce/jest tooling, are not shipped, and the fix exists only in glob 14).
+
 ## [0.1.91] - 2026-12-04
 
 ### Added
