@@ -1,5 +1,16 @@
 # Change Log
 
+## [0.1.93] - 2026-12-11
+
+### Added
+
+- **Three models the daily sync found in Pi's catalog are now bundled and documented: `minimax-m4`, `muse-ember-1.1-free` and `subq-savant-1.4-free`.** Their context windows, output limits, vision flags and API formats come from pi-ai 1.9.0. `minimax-m4` is MiniMax's new flagship (1M context, 262,144 output, vision, Anthropic Messages). `muse-ember-1.1-free` is Meta's free Muse Ember 1.1 (1,048,576 context, 270,000 output, vision, OpenAI Responses). `subq-savant-1.4-free` is Subquadratic's free ultra-long-context Savant 1.4 (4,194,304 context, 4,194,304 output, vision, OpenAI Responses). All three appear in `FALLBACK_MODELS`, the docs tables, and the README list.
+
+### Changed
+
+- **The new models' thinking ladders are recorded in `docs/effort-decisions.json`.** `minimax-m4` takes `low,medium,high,xhigh,max`: MiniMax's Responses and Anthropic Messages references both state those five rungs (reasoning is always on, `none` returns HTTP 400, default `max`), and models.dev's `opencode-go` entry lists the same five; pi-ai carries no `thinkingLevelMap` for it. `muse-ember-1.1-free` takes `minimal,low,medium,high,xhigh,max` (unlike Muse Spark, Ember accepts `max`) and `subq-savant-1.4-free` takes `low,high,max` (`minimal`/`medium`/`xhigh` are only aliases of those); both match pi-ai 1.9.0's explicit `thinkingLevelMap`. `iceman-contributor-free` stays under `no ladder evidence`: no primary source states its rungs.
+- **Updated `minimax-m3.1-flash` max output to 524,288 tokens** (previously `512,000`) in `FALLBACK_MODELS` and `docs/models.md` to match pi-ai 1.9.0.
+
 ## [0.1.92] - 2026-12-07
 
 ### Fixed

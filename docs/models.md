@@ -46,10 +46,11 @@ At runtime the extension fetches the available models from the OpenCode Go API (
 | MiniMax M2.5 | 196,608 | 131,072 | ✗ | ✓ | ✗ | Anthropic |
 | MiniMax M2.7 | 204,800 | 131,072 | ✗ | ✓ | ✗ | Anthropic |
 | MiniMax M3 | 1,000,000 | 131,072 | ✓ | ✓ | ✗ | Anthropic |
-| MiniMax M3.1 Flash | 1,000,000 | 512,000 | ✓ | ✓ | ✓ (`low,medium,high,xhigh,max`) | OpenAI |
+| MiniMax M3.1 Flash | 1,000,000 | 524,288 | ✓ | ✓ | ✓ (`low,medium,high,xhigh,max`) | OpenAI |
 | MiniMax M3.1 Flash Free | 1,000,000 | 512,000 | ✓ | ✓ | ✓ (`low,medium,high,xhigh,max`) | OpenAI |
+| MiniMax M4 | 1,000,000 | 262,144 | ✓ | ✓ | ✓ (`low,medium,high,xhigh,max`) | Anthropic |
 
-> **Note**: M2.5, M2.7 and M3 use the **Anthropic Messages API** (`apiFormat: "anthropic"`); M3.1 Flash and its free tier are served over OpenAI chat completions. Tool calls and results use Anthropic's `tool_use` / `tool_result` block format rather than OpenAI's function calling on the Anthropic path. M2.5/M2.7 send `temperature: 1` and `top_p: 0.95`, matching the OpenCode CLI's defaults; M3 and M3.1 leave sampling to the provider default.
+> **Note**: M2.5, M2.7, M3 and M4 use the **Anthropic Messages API** (`apiFormat: "anthropic"`); M3.1 Flash and its free tier are served over OpenAI chat completions. Tool calls and results use Anthropic's `tool_use` / `tool_result` block format rather than OpenAI's function calling on the Anthropic path. M2.5/M2.7 send `temperature: 1` and `top_p: 0.95`, matching the OpenCode CLI's defaults; M3 and M3.1 leave sampling to the provider default.
 
 ### Qwen Series (Alibaba)
 
@@ -98,6 +99,7 @@ At runtime the extension fetches the available models from the OpenCode Go API (
 |-------|---------|------------|--------|-------|----------|-----|
 | Muse Spark 1.2 Contributor | 1,048,576 | 131,072 | ✓ | ✓ | ✓ (`minimal,low,medium,high,xhigh`) | Responses |
 | Muse Spark 1.3 Contributor | 1,048,576 | 131,072 | ✓ | ✓ | ✓ (`minimal,low,medium,high,xhigh`) | Responses |
+| Muse Ember 1.1 Free | 1,048,576 | 270,000 | ✓ | ✓ | ✓ (`minimal,low,medium,high,xhigh,max`) | Responses |
 
 > **Note**: Muse Spark 1.2 Contributor uses the **OpenAI Responses API** (`apiFormat: "responses"`) served from the `/responses` endpoint, same as GPT 5.6 Luna. It has a 1M context window — the largest in the lineup — with text and image input. The Contributor tier offers heavily discounted token pricing in exchange for permission to use prompts/completions to train future Meta models.
 
@@ -140,6 +142,7 @@ At runtime the extension fetches the available models from the OpenCode Go API (
 | Step 5 | 1,000,000 | 65,536 | ✓ | ✓ | ✓ (`low,medium,high,xhigh,max`) | OpenAI |
 | Step 5 Preview | 1,000,000 | 65,536 | ✓ | ✓ | ✓ (`low,medium,high`) | OpenAI |
 | Step 5 Preview Free | 1,000,000 | 65,536 | ✓ | ✓ | ✓ (`low,medium,high`) | OpenAI |
+| SubQ Savant 1.4 Free | 4,194,304 | 4,194,304 | ✓ | ✓ | ✓ (`low,high,max`) | Responses |
 
 > **Note**: Beam Free and Beam Contributor serve Reflection AI's Beam 1.0 (501B total / 23B active, 1M context); reasoning is mandatory and the ladder is Reflection's `supported_efforts`. Step 5 Preview and its free tier are StepFun models with a three-rung `low,medium,high` ladder; Step 5 is the newer StepFun flagship with five rungs (`low,medium,high,xhigh,max`). Iceman Contributor Free and HungerG Free are undisclosed stealth models, free for a limited time; they reason, but neither pi-ai nor a vendor document states their effort ladders, so they keep the generic `low,medium,high,max` picker and `sync:pi` lists them under `no ladder evidence`.
 
@@ -196,7 +199,9 @@ Examples (see tables above for the full list):
 - `glm-5.4` / `glm-5.3` / `glm-5.3-flash`: `low,high,max` — Z.AI's three-rung ladder
 - `kimi-k3.1-pro`: `low,high,max` — Moonshot's K3-series `reasoning_effort` (on this gateway `kimi-k3` takes only `max`)
 - `hy4` / `hy4-flash` / `hy4-flash-free` / `hy4-preview`: `high` only — a single rung (the gateway's other value is `none`, i.e. thinking off)
-- `beam-free` / `beam-contributor` / `minimax-m3.1-flash` / `minimax-m3.1-flash-free`: `low,medium,high,xhigh,max` — all levels
+- `beam-free` / `beam-contributor` / `minimax-m3.1-flash` / `minimax-m3.1-flash-free` / `minimax-m4`: `low,medium,high,xhigh,max` — all levels
+- `muse-ember-1.1-free`: `minimal,low,medium,high,xhigh,max` — unlike Muse Spark, Ember accepts `max`
+- `subq-savant-1.4-free`: `low,high,max` — Subquadratic's three-rung ladder (`minimal`/`medium`/`xhigh` are only aliases)
 
 For Responses-API models (`grok-4.5`, `gpt-5.6-luna`, `muse-spark-1.2-contributor`) the effort is sent as `reasoning.effort` with `summary: "auto"`; for OpenAI `chat.completions` models it is sent as `reasoning_effort`. The extension validates the selection per model and drops unsupported values (with `max<->xhigh` alias for stale configs).
 

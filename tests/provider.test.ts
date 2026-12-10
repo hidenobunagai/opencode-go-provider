@@ -181,7 +181,7 @@ describe("OcGoChatModelProvider", () => {
       data: [
         { id: "kimi-k3-vision" },
         { id: "deepseek-v5-pro" },
-        { id: "minimax-m4" },
+        { id: "minimax-m5" },
         { id: "grok-4.5-preview" },
         { id: "muse-spark-1.2-contributor" },
       ],
@@ -216,7 +216,7 @@ describe("OcGoChatModelProvider", () => {
       expect(deepseek).toBeDefined();
       expect(deepseek?.maxOutputTokens).toBe(384000);
 
-      const minimax = infos.find((i: any) => i.id === "minimax-m4");
+      const minimax = infos.find((i: any) => i.id === "minimax-m5");
       expect(minimax).toBeDefined();
       expect(minimax?.maxOutputTokens).toBe(131072);
       expect(minimax?.tooltip).toContain("Anthropic format");
@@ -3536,6 +3536,9 @@ describe("OcGoChatModelProvider", () => {
         "minimax-m3",
         "minimax-m3.1-flash",
         "minimax-m3.1-flash-free",
+        "minimax-m4",
+        "muse-ember-1.1-free",
+        "subq-savant-1.4-free",
         "minimax-m2.7",
         "minimax-m2.5",
         "claude-haiku-5-5",
@@ -3648,7 +3651,7 @@ describe("OcGoChatModelProvider", () => {
       const mimoV2Pro = inferModelInfo("mimo-v2-pro");
       expect(mimoV2Pro.supportsVision).toBe(false);
 
-      const futureMinimax = inferModelInfo("minimax-m4");
+      const futureMinimax = inferModelInfo("minimax-m5");
       expect(futureMinimax.apiFormat).toBe("anthropic");
       expect(futureMinimax.maxOutput).toBe(131072);
     });
