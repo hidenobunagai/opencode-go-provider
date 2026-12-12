@@ -6,6 +6,7 @@ import {
   fmtResetsAt,
   monthlyPercent,
   OpenCodeGoUsage,
+  resetUsageFetchCache,
 } from "../src/usage";
 
 const SAMPLE: OpenCodeGoUsage = {
@@ -79,7 +80,12 @@ describe("monthlyPercent", () => {
 });
 
 describe("fetchOpenCodeGoUsage", () => {
+  beforeEach(() => {
+    resetUsageFetchCache();
+  });
+
   afterEach(() => {
+    resetUsageFetchCache();
     jest.restoreAllMocks();
   });
 
@@ -128,5 +134,65 @@ describe("fetchOpenCodeGoUsage", () => {
     global.fetch = jest.fn().mockRejectedValue(new Error("network down")) as never;
     const result = await fetchOpenCodeGoUsage("test-key");
     expect(result.error).toBe("network down");
+  });
+
+  it("de-duplicates concurrent fetches for the same key", async () => {
+    let resolveFetch: (value: unknown) => void = () => {};
+    global.fetch = jest.fn().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveFetch = resolve;
+        }),
+    ) as never;
+
+    const first = fetchOpenCodeGoUsage("test-key", "test-ua/1.0");
+    const second = fetchOpenCodeGoUsage("test-key", "test-ua/1.0");
+    resolveFetch({ ok: true, status: 200, json: async () => SAMPLE });
+    const [a, b] = await Promise.all([first, second]);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(a.usage).toEqual(SAMPLE);
+    expect(b.usage).toEqual(SAMPLE);
+  });
+
+  it("serves a successful result from cache within the TTL and refetches after it", async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => SAMPLE,
+    }) as never;
+    const nowSpy = jest.spyOn(Date, "now").mockReturnValue(1_000_000);
+
+    await fetchOpenCodeGoUsage("cache-key");
+    await fetchOpenCodeGoUsage("cache-key");
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+
+    nowSpy.mockReturnValue(1_000_000 + 31_000);
+    await fetchOpenCodeGoUsage("cache-key");
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not cache errors, so the next call retries", async () => {
+    global.fetch = jest
+      .fn()
+      .mockResolvedValueOnce({ ok: false, status: 500, text: async () => "boom" })
+      .mockResolvedValue({ ok: true, status: 200, json: async () => SAMPLE }) as never;
+
+    const failed = await fetchOpenCodeGoUsage("retry-key");
+    expect(failed.error).toContain("HTTP 500");
+    const retried = await fetchOpenCodeGoUsage("retry-key");
+    expect(retried.usage).toEqual(SAMPLE);
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not share cache across different API keys", async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => SAMPLE,
+    }) as never;
+
+    await fetchOpenCodeGoUsage("key-a");
+    await fetchOpenCodeGoUsage("key-b");
+    expect(global.fetch).toHaveBeenCalledTimes(2);
   });
 });

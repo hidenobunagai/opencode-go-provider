@@ -40,6 +40,16 @@ export const REQUEST_TIMEOUT_MS = 120000;
 export const MODELS_FETCH_TIMEOUT_MS = 10000;
 
 /**
+ * How long a successful usage (quota) fetch is reused (milliseconds).
+ * Usage is refreshed on activation, after every chat response, on API-key
+ * changes and on demand, so without a short cache a burst of those
+ * triggers issues a burst of identical /usage requests. 30 s keeps the
+ * status bar effectively current while collapsing such bursts; failed
+ * fetches are never cached.
+ */
+export const USAGE_CACHE_TTL_MS = 30000;
+
+/**
  * Per-read timeout for SSE stream reads (milliseconds).
  * Prevents infinite hangs when the server pauses mid-stream or the
  * connection silently drops.  The reader races against this timeout;
