@@ -1,5 +1,11 @@
 # Change Log
 
+## [0.1.94] - 2026-12-12
+
+### Fixed
+
+- **Usage (quota) refreshes no longer issue a burst of identical requests.** `fetchOpenCodeGoUsage` was called on activation, after every chat response, on API-key changes and on demand, with no de-duplication or caching: simultaneous triggers each issued their own `GET /usage`. Concurrent calls for the same API key and user agent now share a single in-flight promise (mirroring the model-list fetch in `provider.ts`), and a successful result is reused for 30 seconds (`USAGE_CACHE_TTL_MS` in `src/constants.ts`), keyed by the API key so a key change never serves the previous key's figures. Errors are never cached, so the next refresh retries immediately. Covered by four new tests in `tests/usage.test.ts` (concurrent de-duplication, cache hit within the TTL and refetch after it, errors not cached, no cache sharing across API keys).
+
 ## [0.1.93] - 2026-12-11
 
 ### Added
