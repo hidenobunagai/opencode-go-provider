@@ -1,4 +1,4 @@
-import { SESSION_ID } from "./constants";
+import { SESSION_ID, USAGE_CACHE_TTL_MS } from "./constants";
 import { debugLog } from "./output-channel";
 
 /** OpenCode Go quota endpoint: rolling (5h), weekly, monthly usage percentages. */
@@ -96,6 +96,24 @@ export interface UsageFetchResult {
   error?: string;
 }
 
+interface UsageCacheEntry {
+  result: UsageFetchResult;
+  fetchedAt: number;
+}
+
+let usageInFlight: { key: string; promise: Promise<UsageFetchResult> } | null = null;
+let usageCache: { key: string; entry: UsageCacheEntry } | null = null;
+
+function usageCacheKey(apiKey: string, userAgent?: string): string {
+  return `${apiKey}\n${userAgent ?? ""}`;
+}
+
+/** Drop the cached / in-flight usage state (used by tests). */
+export function resetUsageFetchCache(): void {
+  usageInFlight = null;
+  usageCache = null;
+}
+
 export async function fetchOpenCodeGoUsage(
   apiKey?: string,
   userAgent?: string,
@@ -103,6 +121,44 @@ export async function fetchOpenCodeGoUsage(
   if (!apiKey) {
     return { line: null, usage: null };
   }
+  const key = usageCacheKey(apiKey, userAgent);
+  // Reuse a recent successful fetch: refresh triggers (activation, every
+  // chat completion, API-key change, the showUsage command) often fire in
+  // bursts and quota figures do not change second-by-second.
+  if (
+    usageCache &&
+    usageCache.key === key &&
+    Date.now() - usageCache.entry.fetchedAt < USAGE_CACHE_TTL_MS
+  ) {
+    return usageCache.entry.result;
+  }
+  // De-duplicate concurrent fetches for the same key, mirroring the
+  // model-list fetch in provider.ts.
+  if (usageInFlight && usageInFlight.key === key) {
+    return usageInFlight.promise;
+  }
+  const promise = fetchOpenCodeGoUsageOnce(apiKey, userAgent)
+    .then((result) => {
+      // Only successful results are cached; an error must be retried by
+      // the next refresh instead of being served for the whole TTL.
+      if (result.usage) {
+        usageCache = { key, entry: { result, fetchedAt: Date.now() } };
+      }
+      return result;
+    })
+    .finally(() => {
+      if (usageInFlight && usageInFlight.promise === promise) {
+        usageInFlight = null;
+      }
+    });
+  usageInFlight = { key, promise };
+  return promise;
+}
+
+async function fetchOpenCodeGoUsageOnce(
+  apiKey: string,
+  userAgent?: string,
+): Promise<UsageFetchResult> {
   try {
     const response = await fetch(USAGE_ENDPOINT, {
       headers: {
