@@ -189,7 +189,31 @@ describe("streamChatCompletion", () => {
     await expect(gen.next()).rejects.toThrow("OpenCode Go API authentication failed (401)");
   });
 
-  it("retries on 429 and eventually throws after exhausting retries", async () => {
+  it("returns the last response when retries are exhausted on a retryable status", async () => {
+    const originalSetTimeout = global.setTimeout;
+    global.setTimeout = ((callback: () => void) => {
+      callback();
+      return 0 as any;
+    }) as any;
+    const response = {
+      ok: false,
+      status: 503,
+      statusText: "Service Unavailable",
+      headers: new Headers(),
+    } as any;
+    global.fetch = jest.fn().mockResolvedValue(response);
+
+    try {
+      const result = await fetchWithRetry(`${BASE_URL}/models`, { method: "GET" });
+
+      expect(result).toBe(response);
+      expect(fetch).toHaveBeenCalledTimes(3);
+    } finally {
+      global.setTimeout = originalSetTimeout;
+    }
+  });
+
+  it("retries on 429 and eventually throws the detailed rate-limit error after exhausting retries", async () => {
     const originalSetTimeout = global.setTimeout;
     global.setTimeout = ((callback: () => void, delay?: number) => {
       if (delay === REQUEST_TIMEOUT_MS) {
@@ -209,7 +233,7 @@ describe("streamChatCompletion", () => {
 
     try {
       const gen = streamChatCompletion("key", { model: "kimi-k2.6", messages: [], stream: true });
-      await expect(gen.next()).rejects.toThrow("HTTP 429");
+      await expect(gen.next()).rejects.toThrow("OpenCode Go rate limit reached (429)");
       expect(fetch).toHaveBeenCalledTimes(5);
     } finally {
       global.setTimeout = originalSetTimeout;

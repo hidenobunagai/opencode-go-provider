@@ -102,6 +102,7 @@ export async function fetchWithRetry(
   retries = 3,
 ): Promise<Response> {
   let lastError: Error | undefined;
+  let lastResponse: Response | undefined;
   const signal = init.signal ?? undefined;
   for (let i = 0; i < retries; i++) {
     if (signal?.aborted) {
@@ -119,16 +120,27 @@ export async function fetchWithRetry(
         return response;
       }
 
-      lastError = new Error(`HTTP ${response.status} ${response.statusText}`);
+      // Keep the response itself, not a synthetic error: on exhaustion the
+      // caller (throwApiError) needs its body and headers to explain the
+      // failure (server detail, Retry-After, status-specific guidance).
+      lastResponse = response;
+      lastError = undefined;
       if (i < retries - 1) {
         const delay = calculateRetryDelay(i, retryAfter);
         debugLog(
           "fetchWithRetry",
           `Attempt ${i + 1} failed with ${response.status}, retrying after ${delay}ms`,
         );
+        // Release the discarded response body so the connection can be reused.
+        try {
+          await response.body?.cancel();
+        } catch {
+          // Best effort only; a failed cancel must not mask the retry.
+        }
         await waitForRetry(delay, signal);
       }
     } catch (error) {
+      lastResponse = undefined;
       lastError = error instanceof Error ? error : new Error(String(error));
       if (lastError.name === "AbortError") {
         throw lastError;
@@ -145,6 +157,9 @@ export async function fetchWithRetry(
         await waitForRetry(delay, signal);
       }
     }
+  }
+  if (lastResponse) {
+    return lastResponse;
   }
   throw lastError ?? new Error("Network request failed after retries");
 }
