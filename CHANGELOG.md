@@ -1,5 +1,12 @@
 # Change Log
 
+## [0.1.95] - 2026-12-17
+
+### Fixed
+
+- **The lockfile's `semver` copies are bumped to the patched releases (5.7.3 / 6.3.2 / 7.8.6) for GHSA-rfgr-cjwv-66j6**, which the CI supply-chain scan flagged on the previous lockfile; all three fixes are within the existing dependency ranges and `semver` is dev-only tooling, not shipped in the VSIX.
+- **Exhausted retries no longer throw away the server's error detail.** `fetchWithRetry` turned every retryable HTTP failure (429/502/503/504) into a synthetic `HTTP <status>` error and threw that when retries ran out, so callers never saw the response body or headers: a rate-limited user got no server detail and no `Retry-After`, and a 5xx got no status-specific guidance from `throwApiError`. `fetchWithRetry` now keeps the last response (cancelling the bodies of discarded attempts so connections can be reused) and returns it on exhaustion, exactly like the long-`Retry-After` early return; `throwApiError` then produces the detailed message. Network errors still throw the last error as before. Covered by new/updated tests in `tests/api.test.ts` (last response returned on exhaustion; the streaming 429 path now surfaces the rate-limit message instead of `HTTP 429`).
+
 ## [0.1.94] - 2026-12-12
 
 ### Fixed
