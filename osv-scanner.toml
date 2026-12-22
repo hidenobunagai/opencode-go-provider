@@ -47,3 +47,8 @@ reason = "css-what 6.2.2 (raw CSS structural delimiters are re-emitted in select
 id = "GHSA-9j36-46c5-8qff"
 ignoreUntil = 2027-01-11T00:00:00Z
 reason = "css-what 6.2.2 (serializing deeply nested selector ASTs exhausts the call stack) is a dev-only transitive dependency of @vscode/vsce via cheerio-select, used only at packaging time and not shipped in the VSIX (node_modules is excluded); this extension never passes untrusted selectors to it. The fix is only in css-what 8.1.0 (a new major outside cheerio-select's ^6.1.0 range); revisit when cheerio moves to css-what 8."
+
+[[IgnoredVulns]]
+id = "GHSA-wp8c-jm64-5g84"
+ignoreUntil = 2027-01-11T00:00:00Z
+reason = "parse5 7.3.0 is a dev-only transitive dependency of @vscode/vsce via cheerio, used only at packaging time and not shipped in the VSIX (node_modules is excluded). The fix is only in parse5 8.1.1 (a new major outside the consuming packages' ^7 ranges); revisit when cheerio/vsce move to parse5 8."
