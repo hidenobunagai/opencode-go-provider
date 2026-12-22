@@ -8,6 +8,11 @@ interface ToolSchema {
   propertyTypes?: Record<string, string>;
 }
 
+interface ToolInputSchema {
+  required?: unknown;
+  properties?: unknown;
+}
+
 interface ChatRequestContext {
   filePath?: string;
   startLine?: number;
@@ -94,8 +99,7 @@ export function getToolSchemaMap(
 ): Map<string, ToolSchema> {
   const map = new Map<string, ToolSchema>();
   for (const tool of options.tools ?? []) {
-    const inputSchema = tool.inputSchema as
-      { required?: unknown; properties?: unknown } | undefined;
+    const inputSchema = tool.inputSchema as ToolInputSchema | undefined;
     const required = Array.isArray(inputSchema?.required)
       ? inputSchema.required.filter(
           (value): value is string => typeof value === "string" && value.length > 0,
