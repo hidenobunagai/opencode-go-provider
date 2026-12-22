@@ -1,5 +1,11 @@
 # Change Log
 
+## [0.1.96] - 2026-12-22
+
+### Fixed
+
+- **Tool-call de-duplication no longer discards nested argument values.** `buildToolCallCanonicalKey` built its canonical form with `JSON.stringify(args, sortedTopLevelKeys)`, but a replacer array is a whitelist applied at every depth, so nested keys that were not also top-level keys were silently dropped: `{ options: { query: "a" } }` and `{ options: { query: "b" } }` produced the same key, and a genuinely different repeat tool call could be suppressed as already completed. The canonical form is now produced by a recursive stable stringify (`stableStringifyToolArgs`) that sorts object keys at every depth and preserves all nested objects and arrays. Covered by new tests in `tests/tool-repair.test.ts` (nested values distinguished, nested key order ignored, array contents and order distinguished, missing nested keys distinguished).
+
 ## [0.1.95] - 2026-12-17
 
 ### Fixed

@@ -15,12 +15,35 @@ interface ChatRequestContext {
   cwd?: string;
 }
 
+/**
+ * Stable stringify for tool-call arguments: object keys are sorted
+ * recursively so key order never changes the result, while nested
+ * objects and arrays keep all of their content.
+ *
+ * The previous implementation passed the sorted top-level keys as the
+ * replacer array of JSON.stringify. A replacer array is a whitelist
+ * applied at every depth, so any nested key that was not also a
+ * top-level key was silently dropped: { options: { query: "a" } } and
+ * { options: { query: "b" } } both canonicalised to {"options":{}},
+ * and the de-duplication in getCompletedToolCallKeys could suppress a
+ * genuinely different tool call as if it had already completed.
+ */
+export function stableStringifyToolArgs(value: unknown): string {
+  if (value === null || typeof value !== "object") {
+    return JSON.stringify(value) ?? "undefined";
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => stableStringifyToolArgs(item)).join(",")}]`;
+  }
+  const record = value as Record<string, unknown>;
+  const entries = Object.keys(record)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${stableStringifyToolArgs(record[key])}`);
+  return `{${entries.join(",")}}`;
+}
+
 export function buildToolCallCanonicalKey(name: string, args: unknown): string {
-  const normalizedArgs =
-    typeof args === "object" && args !== null && !Array.isArray(args)
-      ? JSON.stringify(args, Object.keys(args as Record<string, unknown>).sort())
-      : JSON.stringify(args);
-  return `${name.toLowerCase()}:${normalizedArgs}`;
+  return `${name.toLowerCase()}:${stableStringifyToolArgs(args)}`;
 }
 
 export function getCompletedToolCallKeys(
@@ -72,7 +95,8 @@ export function getToolSchemaMap(
   const map = new Map<string, ToolSchema>();
   for (const tool of options.tools ?? []) {
     const inputSchema = tool.inputSchema as
-      { required?: unknown; properties?: unknown } | undefined;
+      | { required?: unknown; properties?: unknown }
+      | undefined;
     const required = Array.isArray(inputSchema?.required)
       ? inputSchema.required.filter(
           (value): value is string => typeof value === "string" && value.length > 0,
