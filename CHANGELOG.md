@@ -6,6 +6,10 @@
 
 - **Tool-call de-duplication no longer discards nested argument values.** `buildToolCallCanonicalKey` built its canonical form with `JSON.stringify(args, sortedTopLevelKeys)`, but a replacer array is a whitelist applied at every depth, so nested keys that were not also top-level keys were silently dropped: `{ options: { query: "a" } }` and `{ options: { query: "b" } }` produced the same key, and a genuinely different repeat tool call could be suppressed as already completed. The canonical form is now produced by a recursive stable stringify (`stableStringifyToolArgs`) that sorts object keys at every depth and preserves all nested objects and arrays. Covered by new tests in `tests/tool-repair.test.ts` (nested values distinguished, nested key order ignored, array contents and order distinguished, missing nested keys distinguished).
 
+### Added
+
+- **Four new models in the bundled catalog**, synced from Pi (pi-ai 1.11.0): DeepSeek V4.1 Flash 1214 Fast, GLM-5.3 Fast, Kimi K3.1 Pro Fast and Muse Ember 1.1. The context window of `iceman-contributor-free` is corrected from 262,144 to 1,048,576 to match upstream.
+
 ## [0.1.95] - 2026-12-17
 
 ### Fixed
