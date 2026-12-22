@@ -125,6 +125,31 @@ describe("buildToolCallCanonicalKey", () => {
     const key2 = buildToolCallCanonicalKey("read_file", { filePath: "/b" });
     expect(key1).not.toBe(key2);
   });
+
+  it("distinguishes nested object values whose keys are not top-level keys", () => {
+    const key1 = buildToolCallCanonicalKey("grep_search", { options: { query: "a" } });
+    const key2 = buildToolCallCanonicalKey("grep_search", { options: { query: "b" } });
+    expect(key1).not.toBe(key2);
+  });
+
+  it("returns the same key regardless of nested object key order", () => {
+    const key1 = buildToolCallCanonicalKey("grep_search", { options: { query: "a", limit: 3 } });
+    const key2 = buildToolCallCanonicalKey("grep_search", { options: { limit: 3, query: "a" } });
+    expect(key1).toBe(key2);
+  });
+
+  it("distinguishes array contents and order inside arguments", () => {
+    const base = buildToolCallCanonicalKey("tool", { paths: ["/a", "/b"] });
+    expect(buildToolCallCanonicalKey("tool", { paths: ["/a", "/c"] })).not.toBe(base);
+    expect(buildToolCallCanonicalKey("tool", { paths: ["/b", "/a"] })).not.toBe(base);
+    expect(buildToolCallCanonicalKey("tool", { paths: ["/a", "/b"] })).toBe(base);
+  });
+
+  it("distinguishes a nested key from a missing nested key", () => {
+    const key1 = buildToolCallCanonicalKey("tool", { options: { flag: true } });
+    const key2 = buildToolCallCanonicalKey("tool", { options: {} });
+    expect(key1).not.toBe(key2);
+  });
 });
 
 describe("getToolSchemaMap", () => {

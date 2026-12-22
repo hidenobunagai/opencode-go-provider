@@ -13,6 +13,7 @@ At runtime the extension fetches the available models from the OpenCode Go API (
 | GLM-5.2 | 1,000,000 | 131,072 | ✗ | ✓ | ✓ (`high,max`) | OpenAI |
 | GLM-5.3 | 1,000,000 | 131,072 | ✗ | ✓ | ✓ (`low,high,max`) | OpenAI |
 | GLM-5.3-Flash | 1,000,000 | 131,072 | ✓ | ✓ | ✓ (`low,high,max`) | OpenAI |
+| GLM-5.3 Fast | 1,000,000 | 131,072 | ✗ | ✓ | ✓ (`low,high,max`) | OpenAI |
 | GLM-5.4 | 1,000,000 | 131,072 | ✓ | ✓ | ✓ (`low,high,max`) | OpenAI |
 
 ### Kimi Series (Moonshot AI)
@@ -24,6 +25,7 @@ At runtime the extension fetches the available models from the OpenCode Go API (
 | Kimi K2.7 Code | 262,144 | 262,144 | ✓ | ✓ | ✗ | OpenAI |
 | Kimi K3 | 1,048,576 | 1,048,576 | ✓ | ✓ | ✓ (`max`) | OpenAI |
 | Kimi K3.1 Pro | 1,048,576 | 1,048,576 | ✓ | ✓ | ✓ (`low,high,max`) | OpenAI |
+| Kimi K3.1 Pro Fast | 1,048,576 | 1,048,576 | ✓ | ✓ | ✓ (`low,high,max`) | OpenAI |
 
 > **Note**: Kimi models use `fixedTemperature: 1` for optimal performance. Kimi K2.5 also sends `top_p: 0.95`, matching the OpenCode CLI's per-model sampling defaults.
 > Kimi models other than K2.5 (K2.6, K2.7 Code, K3, K3.1 Pro, ...) require `REASONING_CONTENT_WORKAROUND_MODELS` for correct streaming output.
@@ -74,6 +76,7 @@ At runtime the extension fetches the available models from the OpenCode Go API (
 | DeepSeek V4 Flash | 1,000,000 | 384,000 | ✗ | ✓ | ✓ (`low,high,max`) | OpenAI |
 | DeepSeek V4 Flash Vision Exp | 1,000,000 | 384,000 | ✓ | ✓ | ✓ (`low,high,max`) | OpenAI |
 | DeepSeek V4.1 Flash | 1,000,000 | 384,000 | ✓ | ✓ | ✓ (`low,high,max`) | OpenAI |
+| DeepSeek V4.1 Flash 1214 Fast | 1,000,000 | 384,000 | ✓ | ✓ | ✓ (`high,max`) | OpenAI |
 
 > **Note**: DeepSeek models require `REASONING_CONTENT_WORKAROUND_MODELS` for correct streaming output. System prompts are sanitized to replace "Claude"/"Anthropic" references.
 
@@ -100,6 +103,7 @@ At runtime the extension fetches the available models from the OpenCode Go API (
 | Muse Spark 1.2 Contributor | 1,048,576 | 131,072 | ✓ | ✓ | ✓ (`minimal,low,medium,high,xhigh`) | Responses |
 | Muse Spark 1.3 Contributor | 1,048,576 | 131,072 | ✓ | ✓ | ✓ (`minimal,low,medium,high,xhigh`) | Responses |
 | Muse Ember 1.1 Free | 1,048,576 | 270,000 | ✓ | ✓ | ✓ (`minimal,low,medium,high,xhigh,max`) | Responses |
+| Muse Ember 1.1 | 1,048,576 | 270,000 | ✓ | ✓ | ✓ (`minimal,low,medium,high,xhigh,max`) | Responses |
 
 > **Note**: Muse Spark 1.2 Contributor uses the **OpenAI Responses API** (`apiFormat: "responses"`) served from the `/responses` endpoint, same as GPT 5.6 Luna. It has a 1M context window — the largest in the lineup — with text and image input. The Contributor tier offers heavily discounted token pricing in exchange for permission to use prompts/completions to train future Meta models.
 
@@ -134,7 +138,7 @@ At runtime the extension fetches the available models from the OpenCode Go API (
 | Model | Context | Max Output | Vision | Tools | Thinking | API |
 |-------|---------|------------|--------|-------|----------|-----|
 | Cat Jam Free | 262,144 | 131,072 | ✗ | ✓ | ✓ (`low,medium,high,xhigh,max`) | OpenAI |
-| Iceman Contributor Free | 262,144 | 131,072 | ✗ | ✓ | ✓ (`low,medium,high,max`, unverified) | OpenAI |
+| Iceman Contributor Free | 1,048,576 | 131,072 | ✗ | ✓ | ✓ (`low,medium,high,max`, unverified) | OpenAI |
 | HungerG Free | 1,000,000 | 65,536 | ✓ | ✓ | ✓ (`low,medium,high,max`, unverified) | OpenAI |
 | Space Bunny | 1,048,576 | 524,288 | ✓ | ✓ | ✓ (`low,medium,high,xhigh,max`) | OpenAI |
 | Beam Free | 1,048,576 | 131,072 | ✗ | ✓ | ✓ (`low,medium,high,xhigh,max`) | OpenAI |
