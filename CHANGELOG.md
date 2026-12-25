@@ -1,5 +1,11 @@
 # Change Log
 
+## [0.1.97] - 2026-12-26
+
+### Added
+
+- **Three new models in the bundled catalog**, synced from Pi (pi-ai 1.12.0): Kimi K3.2 Flash (`kimi-k3.2-flash`, 1,048,576 context, vision, OpenAI), SubQ Savant 1.4 (`subq-savant-1.4`) and SubQ Savant 1.5 (`subq-savant-1.5`) (4,194,304 context and output, vision, Responses API). All three offer the `low,high,max` thinking ladder, recorded in `docs/effort-decisions.json` with vendor sources: Moonshot's Model Parameter Reference for K3.2 Flash (Moonshot's own endpoint also accepts `medium`/`xhigh`, but the gateway's Pi map keeps three rungs) and Subquadratic's Chat Completions / Responses / Models pages for Savant. They are listed in `FALLBACK_MODELS`, `docs/models.md`, the README list and the bundled-catalog test.
+
 ## [0.1.96] - 2026-12-22
 
 ### Fixed

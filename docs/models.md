@@ -26,6 +26,7 @@ At runtime the extension fetches the available models from the OpenCode Go API (
 | Kimi K3 | 1,048,576 | 1,048,576 | ✓ | ✓ | ✓ (`max`) | OpenAI |
 | Kimi K3.1 Pro | 1,048,576 | 1,048,576 | ✓ | ✓ | ✓ (`low,high,max`) | OpenAI |
 | Kimi K3.1 Pro Fast | 1,048,576 | 1,048,576 | ✓ | ✓ | ✓ (`low,high,max`) | OpenAI |
+| Kimi K3.2 Flash | 1,048,576 | 1,048,576 | ✓ | ✓ | ✓ (`low,high,max`) | OpenAI |
 
 > **Note**: Kimi models use `fixedTemperature: 1` for optimal performance. Kimi K2.5 also sends `top_p: 0.95`, matching the OpenCode CLI's per-model sampling defaults.
 > Kimi models other than K2.5 (K2.6, K2.7 Code, K3, K3.1 Pro, ...) require `REASONING_CONTENT_WORKAROUND_MODELS` for correct streaming output.
@@ -147,6 +148,8 @@ At runtime the extension fetches the available models from the OpenCode Go API (
 | Step 5 Preview | 1,000,000 | 65,536 | ✓ | ✓ | ✓ (`low,medium,high`) | OpenAI |
 | Step 5 Preview Free | 1,000,000 | 65,536 | ✓ | ✓ | ✓ (`low,medium,high`) | OpenAI |
 | SubQ Savant 1.4 Free | 4,194,304 | 4,194,304 | ✓ | ✓ | ✓ (`low,high,max`) | Responses |
+| SubQ Savant 1.4 | 4,194,304 | 4,194,304 | ✓ | ✓ | ✓ (`low,high,max`) | Responses |
+| SubQ Savant 1.5 | 4,194,304 | 4,194,304 | ✓ | ✓ | ✓ (`low,high,max`) | Responses |
 
 > **Note**: Beam Free and Beam Contributor serve Reflection AI's Beam 1.0 (501B total / 23B active, 1M context); reasoning is mandatory and the ladder is Reflection's `supported_efforts`. Step 5 Preview and its free tier are StepFun models with a three-rung `low,medium,high` ladder; Step 5 is the newer StepFun flagship with five rungs (`low,medium,high,xhigh,max`). Iceman Contributor Free and HungerG Free are undisclosed stealth models, free for a limited time; they reason, but neither pi-ai nor a vendor document states their effort ladders, so they keep the generic `low,medium,high,max` picker and `sync:pi` lists them under `no ladder evidence`.
 
@@ -201,11 +204,11 @@ Examples (see tables above for the full list):
 - `step-5-preview` / `step-5-preview-free`: `low,medium,high` — StepFun's three-rung ladder
 - `step-5`: `low,medium,high,xhigh,max` — StepFun's five-rung ladder
 - `glm-5.4` / `glm-5.3` / `glm-5.3-flash`: `low,high,max` — Z.AI's three-rung ladder
-- `kimi-k3.1-pro`: `low,high,max` — Moonshot's K3-series `reasoning_effort` (on this gateway `kimi-k3` takes only `max`)
+- `kimi-k3.1-pro` / `kimi-k3.2-flash`: `low,high,max` — Moonshot's K3-series `reasoning_effort` (on this gateway `kimi-k3` takes only `max`; Moonshot's own endpoint also accepts `medium`/`xhigh` for K3.2 Flash, but the gateway map keeps three rungs)
 - `hy4` / `hy4-flash` / `hy4-flash-free` / `hy4-preview`: `high` only — a single rung (the gateway's other value is `none`, i.e. thinking off)
 - `beam-free` / `beam-contributor` / `minimax-m3.1-flash` / `minimax-m3.1-flash-free` / `minimax-m4`: `low,medium,high,xhigh,max` — all levels
 - `muse-ember-1.1-free`: `minimal,low,medium,high,xhigh,max` — unlike Muse Spark, Ember accepts `max`
-- `subq-savant-1.4-free`: `low,high,max` — Subquadratic's three-rung ladder (`minimal`/`medium`/`xhigh` are only aliases)
+- `subq-savant-1.4-free` / `subq-savant-1.4` / `subq-savant-1.5`: `low,high,max` — Subquadratic's three-rung ladder (`minimal`/`medium`/`xhigh` are only aliases)
 
 For Responses-API models (`grok-4.5`, `gpt-5.6-luna`, `muse-spark-1.2-contributor`) the effort is sent as `reasoning.effort` with `summary: "auto"`; for OpenAI `chat.completions` models it is sent as `reasoning_effort`. The extension validates the selection per model and drops unsupported values (with `max<->xhigh` alias for stale configs).
 

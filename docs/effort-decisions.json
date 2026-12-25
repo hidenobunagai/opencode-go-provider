@@ -138,5 +138,20 @@
     "efforts": ["low", "high", "max"],
     "source": "Both the gateway catalog and the vendor agree: pi-ai 1.9.0's opencode-go thinkingLevelMap for subq-savant-1.4-free keeps low/high/max and nulls minimal/medium/xhigh, and Subquadratic's API reference (checked 2026-12-11 via web search, which cited subq.ai) documents reasoning_effort / reasoning.effort low, high (default) and max with reasoning always on (none returns HTTP 400); minimal/medium/xhigh are only accepted as aliases of low/high/max, so the real ladder has three rungs.",
     "decided": "2026-12-11"
+  },
+  "kimi-k3.2-flash": {
+    "efforts": ["low", "high", "max"],
+    "source": "Moonshot Kimi API Model Parameter Reference (https://platform.kimi.ai/docs/api/models-overview, checked 2026-12-26): kimi-k3.2-flash always reasons and takes the top-level reasoning_effort field (default max); Moonshot's own endpoint accepts low/medium/high/xhigh/max for this id. pi-ai 1.12.0's opencode-go thinkingLevelMap for this gateway keeps only low/high/max and nulls minimal/medium/xhigh, so the gateway ladder is the three rungs; every one of them is accepted by the vendor, so nothing here is rejected.",
+    "decided": "2026-12-26"
+  },
+  "subq-savant-1.4": {
+    "efforts": ["low", "high", "max"],
+    "source": "Subquadratic API reference, Chat Completions and Responses (https://docs.subq.ai/endpoints/chat-completions-api/, https://docs.subq.ai/endpoints/responses-api/, https://docs.subq.ai/using-the-api/models/, checked 2026-12-26): SubQ Savant reasons always, reasoning_effort / reasoning.effort accepts low, high (default) and max, and none returns HTTP 400. pi-ai 1.12.0's opencode-go thinkingLevelMap for this gateway keeps low/high/max and nulls minimal/medium/xhigh.",
+    "decided": "2026-12-26"
+  },
+  "subq-savant-1.5": {
+    "efforts": ["low", "high", "max"],
+    "source": "Subquadratic Models page (https://docs.subq.ai/using-the-api/models/, checked 2026-12-26): SubQ Savant 1.5 shares the Savant defaults - reasoning always on, effort low, high (default) or max, none returns HTTP 400 - and the Chat Completions / Responses references list the same three rungs. pi-ai 1.12.0's opencode-go thinkingLevelMap for this gateway keeps low/high/max and nulls minimal/medium/xhigh.",
+    "decided": "2026-12-26"
   }
 }
