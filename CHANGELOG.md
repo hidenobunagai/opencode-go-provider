@@ -1,5 +1,11 @@
 # Change Log
 
+## [0.1.98] - 2026-12-27
+
+### Fixed
+
+- **SSE lines from CRLF streams no longer carry a trailing carriage return.** `readSseLines` split the stream only on `\n`, so servers answering with CRLF line endings (the SSE spec permits CRLF, LF, or CR) yielded every line with a stray `\r` attached, and the three streaming callers only appeared unaffected because each happens to trim lines before parsing. The reader now strips a single trailing `\r` from each yielded line — in the main read loop and in the final flush — so a CRLF stream yields exactly the same lines as the equivalent LF stream, including when the `\r` and `\n` of one terminator arrive in different chunks. Interior carriage returns are preserved. Covered by three new tests in `tests/sse.test.ts` (CRLF normalization, a CRLF terminator split across chunks, and final-flush stripping with an interior CR preserved).
+
 ## [0.1.97] - 2026-12-26
 
 ### Added
