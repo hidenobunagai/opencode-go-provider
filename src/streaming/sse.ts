@@ -19,9 +19,16 @@ export const MAX_SSE_BUFFER_SIZE = 1024 * 1024;
  * Shared by the OpenAI and Anthropic streaming paths.  Handles the per-read
  * timeout (a stalled stream is cancelled so the caller's retry loop can
  * re-establish a new connection), the buffer safety cap, and final-buffer
- * flushing.  Yields raw lines; callers are responsible for interpreting
- * `data:` prefixes, `[DONE]` markers, and JSON parsing.
+ * flushing.  Yields raw lines without their line terminator: a CRLF
+ * terminator is normalized away (the trailing `\r` is stripped), so a
+ * CRLF stream yields exactly the same lines as the equivalent LF stream
+ * even when the `\r` and `\n` arrive in different chunks.  Callers are
+ * responsible for interpreting `data:` prefixes, `[DONE]` markers, and
+ * JSON parsing.
  */
+function stripTrailingCarriageReturn(line: string): string {
+  return line.endsWith("\r") ? line.slice(0, -1) : line;
+}
 export async function* readSseLines(body: ReadableStream<Uint8Array>): AsyncGenerator<string> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
@@ -53,7 +60,7 @@ export async function* readSseLines(body: ReadableStream<Uint8Array>): AsyncGene
       buffer = lines.pop() ?? "";
 
       for (const line of lines) {
-        yield line;
+        yield stripTrailingCarriageReturn(line);
       }
 
       // The cap guards memory against a single line that never ends.
@@ -72,7 +79,7 @@ export async function* readSseLines(body: ReadableStream<Uint8Array>): AsyncGene
     // Flush decoder internal state and emit any remaining lines
     buffer += decoder.decode();
     for (const line of buffer.split("\n")) {
-      yield line;
+      yield stripTrailingCarriageReturn(line);
     }
   } finally {
     reader.releaseLock();
