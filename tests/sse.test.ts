@@ -31,6 +31,24 @@ describe("readSseLines", () => {
     expect(lines).toEqual(["one", "two", "three"]);
   });
 
+  it("normalizes CRLF line endings to the same lines as LF", async () => {
+    const lines = await collect(["data: hello\r\n", "data: world\r\n"]);
+    expect(lines).toEqual(["data: hello", "data: world", ""]);
+  });
+
+  it("normalizes a CRLF terminator split across chunks", async () => {
+    // The \r arrives at the end of one chunk and the \n at the start of
+    // the next: the \r must stay in the partial-line buffer until the
+    // line completes, and then be stripped as part of the terminator.
+    const lines = await collect(["data: hel", "lo\r", "\ndata: world\r", "\n"]);
+    expect(lines).toEqual(["data: hello", "data: world", ""]);
+  });
+
+  it("strips a trailing CR from the final flushed line and preserves interior CRs", async () => {
+    const lines = await collect(["one\r\ntwo\rthree\r"]);
+    expect(lines).toEqual(["one", "two\rthree"]);
+  });
+
   it("delivers a line that completes in the chunk crossing the buffer cap", async () => {
     // Regression: the old implementation cleared the whole buffer as soon
     // as buffer + chunk exceeded the cap, silently losing the beginning
