@@ -40,15 +40,27 @@ function mergeConsecutiveAnthropicMessages(messages: AnthropicMessage[]): Anthro
   return result;
 }
 
+function isJsonObject(value: unknown): value is JsonObject {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Anthropic requires a tool_use block input to be a JSON object. A string
+ * argument that parses to a scalar, an array or null — or a non-object
+ * argument passed through directly — would be rejected by the API, so
+ * anything that is not a plain object falls back to an empty object
+ * instead of being cast to JsonObject unchecked.
+ */
 function parseToolUseInput(args: unknown): JsonObject {
   if (typeof args === "string") {
     try {
-      return JSON.parse(args) as JsonObject;
+      const parsed: unknown = JSON.parse(args);
+      return isJsonObject(parsed) ? parsed : ({} as JsonObject);
     } catch {
       return {} as JsonObject;
     }
   }
-  return (args as JsonObject) ?? ({} as JsonObject);
+  return isJsonObject(args) ? args : ({} as JsonObject);
 }
 
 export function convertMessagesToAnthropic(

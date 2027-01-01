@@ -52,6 +52,7 @@ Test files live in `tests/` and mirror the `src/` structure:
 - `tests/tools.test.ts` — Language model tool registration
 - `tests/extension.test.ts` — Extension activation/deactivation
 - `tests/openai-conversion.test.ts` — OpenAI message/tool conversion and token estimation
+- `tests/anthropic-conversion.test.ts` — Anthropic message conversion and tool_use input normalization
 - `tests/responses-conversion.test.ts` — Responses API message conversion
 - `tests/tokenizer.test.ts` — Token estimation for text, tool calls, tool results, and images
 - `tests/usage.test.ts` — Usage/quota fetching
