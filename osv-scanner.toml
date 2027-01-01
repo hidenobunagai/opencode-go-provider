@@ -82,3 +82,13 @@ reason = "domutils 3.2.2 (Comparing the positions of deeply nested nodes takes q
 id = "GHSA-qx47-vpjg-465w"
 ignoreUntil = 2027-01-12T00:00:00Z
 reason = "domutils 3.2.2 (Deeply nested documents make find() and findAll() take quadratic time) is a dev-only transitive dependency of @vscode/vsce via cheerio, used only at packaging time and not shipped in the VSIX (node_modules is excluded); this extension never feeds untrusted documents to it. The fix is only in domutils 4.1.0 (a new major outside cheerio's ^3.2.2 range); revisit when cheerio moves to domutils 4."
+
+[[IgnoredVulns]]
+id = "GHSA-ph72-6qx5-m2gq"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "glob 13.0.7 is a dev-only dependency of @vscode/vsce (publishing toolchain, not shipped in the VSIX: node_modules is excluded), and this extension never feeds untrusted patterns to glob at runtime. The fix is only in glob 15.0.5 (a new major outside vsce's ^13 range); revisit when vsce moves to glob 15."
+
+[[IgnoredVulns]]
+id = "GHSA-w4g8-mp59-hhc3"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "glob 13.0.7 is a dev-only dependency of @vscode/vsce (publishing toolchain, not shipped in the VSIX: node_modules is excluded), and this extension never feeds untrusted patterns to glob at runtime. The fix is only in glob 15.0.14 (a new major outside vsce's ^13 range); revisit when vsce moves to glob 15."
