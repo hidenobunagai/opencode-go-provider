@@ -1,5 +1,11 @@
 # Change Log
 
+## [0.1.99] - 2027-01-01
+
+### Fixed
+
+- **Anthropic tool_use inputs are now always JSON objects.** `parseToolUseInput` in the Anthropic conversion cast its result to `JsonObject` unchecked, so a tool-call argument string that parsed to a scalar, an array or null (e.g. `42`, `[1,2]`, `null`) — or a non-object argument passed through directly — produced a `tool_use` block whose `input` was not an object, which the Anthropic API rejects. Anything that is not a plain (non-array, non-null) object now falls back to an empty object, for both string and direct arguments. Covered by a new suite, `tests/anthropic-conversion.test.ts` (this module previously had no dedicated tests), and the suite is listed in `docs/contributing.md`. This release also bumps the lockfile's `js-yaml` copies to the patched 3.15.3 / 4.3.3 (GHSA-2xrw-5p2q-h55j, within the existing ranges) and adds time-limited OSV ignores for two new `glob` 13.0.7 advisories whose fixes are only in glob 15, outside the consuming range of the dev-only `@vscode/vsce` toolchain (not shipped in the VSIX).
+
 ## [0.1.98] - 2026-12-27
 
 ### Fixed
