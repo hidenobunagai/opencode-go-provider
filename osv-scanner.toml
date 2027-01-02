@@ -13,3 +13,7 @@ reason = "Transitive dev dependency from istanbuljs/argparse via sprintf-js 1.0.
 id = "GHSA-gcqx-w48m-w2h4"
 reason = "Transitive dev dependency from jest via jest-config -> deepmerge 4.3.1 (test tooling only, not shipped in the extension); no fixed version published (CVE-2026-93753)"
 
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+ignoreUntil = 2027-02-01T00:00:00Z
+reason = "minimatch 3.1.5 via jest glob@7 / test-exclude (test tooling only, not shipped in the VSIX) remains: those packages call the v3 callable export, and forcing minimatch 11 onto them breaks coverage instrumentation (TypeError: minimatch is not a function, seen in PR #20 CI). All ^10 consumers (eslint, typescript-eslint, vsce) are pinned to minimatch 11.0.25 via a range-scoped override. Revisit when jest/test-exclude move off minimatch 3."
